@@ -1,0 +1,76 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&family=Inter:wght@300..800&family=JetBrains+Mono:wght@300..700&family=Fredoka:wght@300..700&family=Caprasimo&family=Chewy&family=Slackey&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #9a4600;
+  --color-primary-container: #ff8a3d;
+  --color-primary-fixed: #ffdbc9;
+  --color-primary-fixed-dim: #ffb68d;
+  --color-on-primary: #ffffff;
+  --color-on-primary-container: #682d00;
+  
+  --color-secondary: #5e5f5c;
+  --color-secondary-container: #e0e0dc;
+  
+  --color-tertiary: #3f6653;
+  --color-tertiary-container: #89b39d;
+  --color-tertiary-fixed: #c1ecd4;
+  --color-on-tertiary-fixed-variant: #274e3d;
+  
+  --color-background: #fff8f6;
+  --color-surface: #fff8f6;
+  --color-surface-dim: #fed0c1;
+  --color-surface-bright: #fff8f6;
+  --color-surface-container: #ffe9e3;
+  --color-surface-container-low: #fff1ed;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-high: #ffe2d9;
+  --color-surface-container-highest: #ffdbcf;
+  
+  --color-on-surface: #2d150d;
+  --color-on-surface-variant: #564338;
+  --color-inverse-surface: #452920;
+  --color-inverse-on-surface: #ffede8;
+  
+  --color-outline: #8a7266;
+  --color-outline-variant: #ddc1b3;
+  
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-headline: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-brand: "Caprasimo", "Chewy", "Fredoka", system-ui, sans-serif;
+  --font-brand-chewy: "Chewy", system-ui, sans-serif;
+  --font-brand-slackey: "Slackey", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+/* Glassmorphism utility classes */
+.glass-card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(138, 114, 102, 0.1);
+}
+
+.dark-glass-card {
+  background: rgba(45, 21, 13, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Scrollbar customizations */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #ddc1b3;
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8a7266;
+}

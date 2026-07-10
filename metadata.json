@@ -1,0 +1,6 @@
+{
+  "name": "The Fourth Paw",
+  "description": "A student-led movement for our canine citizens. Creating a safer, kinder world through structured rescue, feeding, and youth leadership programs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
