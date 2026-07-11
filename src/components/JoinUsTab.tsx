@@ -36,6 +36,7 @@ export default function JoinUsTab({ onRegisterVolunteer, recentVolunteers }: Joi
   const [email, setEmail] = useState('');
   const [motivation, setMotivation] = useState('');
   const [availability, setAvailability] = useState<string[]>([]);
+  const [category, setCategory] = useState('Feeding & Nutrition');
   
   const [isRegistered, setIsRegistered] = useState(false);
 
@@ -86,6 +87,8 @@ export default function JoinUsTab({ onRegisterVolunteer, recentVolunteers }: Joi
       return;
     }
 
+    const academicCategory = yearOfStudy.startsWith('Class') ? 'School Student' : 'College Student';
+
     const newReg: VolunteerRegistration = {
       fullName,
       college,
@@ -94,7 +97,9 @@ export default function JoinUsTab({ onRegisterVolunteer, recentVolunteers }: Joi
       phone: `+91 ${phone}`,
       email,
       motivation,
-      availability: [],
+      availability,
+      category,
+      academicCategory,
       registeredAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     };
 
@@ -111,6 +116,7 @@ export default function JoinUsTab({ onRegisterVolunteer, recentVolunteers }: Joi
     setEmail('');
     setMotivation('');
     setAvailability([]);
+    setCategory('Feeding & Nutrition');
     setStep(1);
     setIsRegistered(false);
   };
@@ -386,6 +392,34 @@ export default function JoinUsTab({ onRegisterVolunteer, recentVolunteers }: Joi
                             </p>
                           )}
                         </div>
+
+                        {/* Availability Checkboxes */}
+                        <div className="space-y-3 md:col-span-2">
+                          <label className="font-headline text-xs font-bold text-on-surface-variant ml-1 uppercase tracking-wider flex items-center gap-1">
+                            <Calendar className="w-3.5 h-3.5" />
+                            <span>Availability</span>
+                          </label>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            {['Saturdays', 'Sundays', 'Weekday Mornings', 'Weekday Afternoons', 'Schedules Flexible'].map((option) => (
+                              <label
+                                key={option}
+                                className={`flex items-center gap-3 p-3.5 rounded-2xl border cursor-pointer select-none transition-all ${
+                                  availability.includes(option)
+                                    ? 'bg-primary/10 border-primary text-primary font-bold shadow-sm'
+                                    : 'bg-surface-container border-outline-variant/20 hover:bg-surface-container-high text-on-surface-variant'
+                                }`}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={availability.includes(option)}
+                                  onChange={() => handleAvailabilityToggle(option)}
+                                  className="hidden"
+                                />
+                                <span className="text-xs">{option}</span>
+                              </label>
+                            ))}
+                          </div>
+                        </div>
                       </div>
 
                       <div className="flex flex-col sm:flex-row gap-3 pt-4">
@@ -421,6 +455,26 @@ export default function JoinUsTab({ onRegisterVolunteer, recentVolunteers }: Joi
                       </h2>
 
                       <div className="space-y-6">
+                        {/* Category Dropdown */}
+                        <div className="space-y-2">
+                          <label className="font-headline text-xs font-bold text-on-surface-variant ml-1 uppercase tracking-wider flex items-center gap-1">
+                            <Sparkles className="w-3.5 h-3.5" />
+                            <span>Area of Interest / Category</span>
+                          </label>
+                          <div className="relative">
+                            <select
+                              value={category}
+                              onChange={(e) => setCategory(e.target.value)}
+                              className="w-full bg-surface-container border border-outline-variant/30 rounded-2xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent appearance-none"
+                            >
+                              <option value="Feeding & Nutrition">Feeding & Nutrition (Feeding drives & health monitoring)</option>
+                              <option value="Medical & Rescue">Medical & Rescue (First-aid support & clinic transports)</option>
+                              <option value="Logistics & Inventory">Logistics & Inventory (Food supply audits & routes mapping)</option>
+                              <option value="Adoption & Advocacy">Adoption & Advocacy (Coordination & community outreach)</option>
+                            </select>
+                          </div>
+                        </div>
+
                         {/* Motivation */}
                         <div className="space-y-2">
                           <label className="font-headline text-xs font-bold text-on-surface-variant ml-1 uppercase tracking-wider flex items-center gap-1">

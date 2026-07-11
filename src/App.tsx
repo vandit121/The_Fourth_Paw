@@ -8,6 +8,7 @@ import ImpactStatsTab from './components/ImpactStatsTab';
 import LeadershipTab from './components/LeadershipTab';
 import JoinUsTab from './components/JoinUsTab';
 import { VolunteerRegistration } from './types';
+import { supabase } from './lib/supabaseClient';
 
 export default function App() {
   const [currentTab, setTab] = useState('journey');
@@ -23,7 +24,9 @@ export default function App() {
       email: 'alex@sophia.edu',
       motivation: 'I want to actively change how our society views street animals. Looking to coordinate daily feeding drives near my campus!',
       availability: ['Saturdays', 'Sundays'],
-      registeredAt: '16:12'
+      registeredAt: '16:12',
+      category: 'Feeding & Nutrition',
+      academicCategory: 'College Student'
     },
     {
       fullName: 'Rohan Sharma',
@@ -34,7 +37,9 @@ export default function App() {
       email: 'rohan@iitb.ac.in',
       motivation: 'As an engineering student, I want to help audit routes and supply chain logistics to optimize food distribution across neighborhoods.',
       availability: ['Weekday Mornings', 'Weekday Afternoons'],
-      registeredAt: '15:45'
+      registeredAt: '15:45',
+      category: 'Logistics & Inventory',
+      academicCategory: 'College Student'
     },
     {
       fullName: 'Meera Sen',
@@ -45,23 +50,91 @@ export default function App() {
       email: 'meera@cu.edu.in',
       motivation: 'I love dogs and have basic first aid training. I want to assist rescue dispatchers in administering clinical checks safely.',
       availability: ['Saturdays', 'Schedules Flexible'],
-      registeredAt: '14:20'
+      registeredAt: '14:20',
+      category: 'Medical & Rescue',
+      academicCategory: 'College Student'
     }
   ]);
 
-  // Persist state in localStorage to simulate real database functionality
+  // Load volunteers from Supabase (falling back to localStorage if empty or offline)
   useEffect(() => {
-    const savedVolunteers = localStorage.getItem('fourth_paw_volunteers') || localStorage.getItem('paws_volunteers');
+    const fetchVolunteers = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('volunteers')
+          .select('*')
+          .order('created_at', { ascending: false });
 
-    if (savedVolunteers) {
-      setRecentVolunteers(JSON.parse(savedVolunteers));
-    }
+        if (error) {
+          console.error('Error fetching volunteers from Supabase:', error.message);
+          loadLocalFallback();
+        } else if (data && data.length > 0) {
+          const formatted: VolunteerRegistration[] = data.map((item: any) => ({
+            fullName: item.full_name,
+            college: item.college,
+            yearOfStudy: item.year_of_study,
+            city: item.city,
+            phone: item.phone,
+            email: item.email,
+            motivation: item.motivation,
+            availability: item.availability || [],
+            category: item.category || 'Feeding & Nutrition',
+            academicCategory: item.academic_category || 'College Student',
+            registeredAt: new Date(item.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          }));
+          setRecentVolunteers(formatted);
+        } else {
+          loadLocalFallback();
+        }
+      } catch (err) {
+        console.error('Failed to connect to Supabase:', err);
+        loadLocalFallback();
+      }
+    };
+
+    const loadLocalFallback = () => {
+      const savedVolunteers = localStorage.getItem('fourth_paw_volunteers') || localStorage.getItem('paws_volunteers');
+      if (savedVolunteers) {
+        setRecentVolunteers(JSON.parse(savedVolunteers));
+      }
+    };
+
+    fetchVolunteers();
   }, []);
 
-  const handleRegisterVolunteer = (newReg: VolunteerRegistration) => {
+  const handleRegisterVolunteer = async (newReg: VolunteerRegistration) => {
+    // 1. Instantly update UI locally
     const updatedVolunteers = [newReg, ...recentVolunteers];
     setRecentVolunteers(updatedVolunteers);
     localStorage.setItem('fourth_paw_volunteers', JSON.stringify(updatedVolunteers));
+
+    // 2. Insert into Supabase database
+    try {
+      const { error } = await supabase
+        .from('volunteers')
+        .insert([
+          {
+            full_name: newReg.fullName,
+            college: newReg.college,
+            year_of_study: newReg.yearOfStudy,
+            city: newReg.city,
+            phone: newReg.phone,
+            email: newReg.email,
+            motivation: newReg.motivation,
+            availability: newReg.availability,
+            category: newReg.category,
+            academic_category: newReg.academicCategory
+          }
+        ]);
+
+      if (error) {
+        console.error('Error inserting volunteer into Supabase:', error.message);
+      } else {
+        console.log('Successfully saved to Supabase backend.');
+      }
+    } catch (err) {
+      console.error('Failed to submit to Supabase:', err);
+    }
   };
 
   // Tab change wrapper to automatically scroll to top

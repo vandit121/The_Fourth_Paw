@@ -8,6 +8,8 @@ export interface VolunteerRegistration {
   motivation: string;
   availability: string[];
   registeredAt: string;
+  category: string;
+  academicCategory: string;
 }
 
 export interface TestimonialStory {
