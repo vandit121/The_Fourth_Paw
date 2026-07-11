@@ -102,12 +102,7 @@ export default function App() {
     fetchVolunteers();
   }, []);
 
-  const handleRegisterVolunteer = async (newReg: VolunteerRegistration) => {
-    // 1. Instantly update UI locally
-    const updatedVolunteers = [newReg, ...recentVolunteers];
-    setRecentVolunteers(updatedVolunteers);
-    localStorage.setItem('fourth_paw_volunteers', JSON.stringify(updatedVolunteers));
-
+  const handleRegisterVolunteer = async (newReg: VolunteerRegistration): Promise<boolean> => {
     // 2. Insert into Supabase database
     try {
       const { error } = await supabase
@@ -129,11 +124,20 @@ export default function App() {
 
       if (error) {
         console.error('Error inserting volunteer into Supabase:', error.message);
+        alert('Database Error: ' + error.message);
+        return false;
       } else {
         console.log('Successfully saved to Supabase backend.');
+        // Update UI locally after successful database insert
+        const updatedVolunteers = [newReg, ...recentVolunteers];
+        setRecentVolunteers(updatedVolunteers);
+        localStorage.setItem('fourth_paw_volunteers', JSON.stringify(updatedVolunteers));
+        return true;
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to submit to Supabase:', err);
+      alert('Connection Error: ' + (err?.message || err));
+      return false;
     }
   };
 

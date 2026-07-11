@@ -20,12 +20,13 @@ import { VolunteerRegistration } from '../types';
 
 interface JoinUsTabProps {
   key?: string;
-  onRegisterVolunteer: (newReg: VolunteerRegistration) => void;
+  onRegisterVolunteer: (newReg: VolunteerRegistration) => Promise<boolean>;
   recentVolunteers: VolunteerRegistration[];
 }
 
 export default function JoinUsTab({ onRegisterVolunteer, recentVolunteers }: JoinUsTabProps) {
   const [step, setStep] = useState(1);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Form states
   const [fullName, setFullName] = useState('');
@@ -80,12 +81,14 @@ export default function JoinUsTab({ onRegisterVolunteer, recentVolunteers }: Joi
     setStep(step - 1);
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!motivation.trim()) {
       alert('Please share your motivation for joining.');
       return;
     }
+
+    setIsSubmitting(true);
 
     const academicCategory = yearOfStudy.startsWith('Class') ? 'School Student' : 'College Student';
 
@@ -103,8 +106,11 @@ export default function JoinUsTab({ onRegisterVolunteer, recentVolunteers }: Joi
       registeredAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     };
 
-    onRegisterVolunteer(newReg);
-    setIsRegistered(true);
+    const success = await onRegisterVolunteer(newReg);
+    setIsSubmitting(false);
+    if (success) {
+      setIsRegistered(true);
+    }
   };
 
   const resetForm = () => {
@@ -502,9 +508,10 @@ export default function JoinUsTab({ onRegisterVolunteer, recentVolunteers }: Joi
                         </button>
                         <button
                           type="submit"
-                          className="sm:order-2 flex-grow bg-primary hover:bg-primary-container text-white px-8 py-4 rounded-full font-headline text-sm font-bold transition-all flex items-center justify-center gap-2 shadow-lg shadow-primary/20 hover:scale-[1.02] cursor-pointer"
+                          disabled={isSubmitting}
+                          className="sm:order-2 flex-grow bg-primary hover:bg-primary-container disabled:bg-primary/50 disabled:cursor-not-allowed text-white px-8 py-4 rounded-full font-headline text-sm font-bold transition-all flex items-center justify-center gap-2 shadow-lg shadow-primary/20 hover:scale-[1.02] cursor-pointer"
                         >
-                          <span>Join the Movement</span>
+                          <span>{isSubmitting ? 'Joining...' : 'Join the Movement'}</span>
                           <Rocket className="w-4 h-4 shrink-0" />
                         </button>
                       </div>
