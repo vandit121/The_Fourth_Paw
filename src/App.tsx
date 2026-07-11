@@ -8,7 +8,7 @@ import ImpactStatsTab from './components/ImpactStatsTab';
 import LeadershipTab from './components/LeadershipTab';
 import JoinUsTab from './components/JoinUsTab';
 import { VolunteerRegistration } from './types';
-import { supabase } from './lib/supabaseClient';
+import { supabase, isSupabaseConfigured } from './lib/supabaseClient';
 
 export default function App() {
   const [currentTab, setTab] = useState('journey');
@@ -59,6 +59,11 @@ export default function App() {
   // Load volunteers from Supabase (falling back to localStorage if empty or offline)
   useEffect(() => {
     const fetchVolunteers = async () => {
+      if (!isSupabaseConfigured) {
+        console.warn('Supabase is not configured yet. Using local storage fallback.');
+        loadLocalFallback();
+        return;
+      }
       try {
         const { data, error } = await supabase
           .from('volunteers')
@@ -103,6 +108,12 @@ export default function App() {
   }, []);
 
   const handleRegisterVolunteer = async (newReg: VolunteerRegistration): Promise<boolean> => {
+    if (!isSupabaseConfigured) {
+      alert(
+        'Configuration Error: VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY environment variables are missing or incorrect in Vercel. Please check your project settings.'
+      );
+      return false;
+    }
     // 2. Insert into Supabase database
     try {
       const { error } = await supabase
